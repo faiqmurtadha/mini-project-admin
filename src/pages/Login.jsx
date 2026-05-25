@@ -7,8 +7,8 @@ import Button from '../components/Button';
 export default function Login() {
   const { login, user } = useContext(AuthContext);
   const navigate = useNavigate();
-  const [username, setUsername] = useState('emilys'); // Default dummyjson user
-  const [password, setPassword] = useState('emilyspass');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -28,8 +28,8 @@ export default function Login() {
       if (!res.ok) throw new Error(data.message || 'Login gagal');
       
       localStorage.setItem('token', data.accessToken);
-      login(data); // Set user di context
-      navigate('/', { replace: true }); // Redirect ke halaman utama
+      login(data);
+      navigate('/', { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -37,7 +37,6 @@ export default function Login() {
     }
   };
 
-  // Jika user sudah login, redirect ke halaman utama
   if (user) {
     return <Navigate to="/" replace />;
   }
@@ -48,8 +47,8 @@ export default function Login() {
         <h2 className="text-2xl font-bold text-center text-gray-800 mb-6">Sign In</h2>
         {error && <div className="mb-4 p-3 bg-red-100 text-red-700 text-sm rounded-md">{error}</div>}
         <form onSubmit={handleSubmit}>
-          <Input label="Username" value={username} onChange={(e) => setUsername(e.target.value)} required />
-          <Input label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <Input label="Username" value={username} placeholder="Enter your username" onChange={(e) => setUsername(e.target.value)} required />
+          <Input label="Password" type="password" value={password} placeholder="Enter your password" onChange={(e) => setPassword(e.target.value)} required />
           <div className="mt-6">
             <Button type="submit" variant="primary" className="w-full justify-center">{loading ? 'Loading...' : 'Login'}</Button>
           </div>
