@@ -9,24 +9,19 @@ export default function Products() {
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
   
-  // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
   const [totalProducts, setTotalProducts] = useState(0);
   const [productsPerPage, setProductsPerPage] = useState(10);
   
-  // Modal States
   const [modalOpen, setModalOpen] = useState(false);
-  const [modalType, setModalType] = useState('view'); // 'view' | 'add' | 'edit'
+  const [modalType, setModalType] = useState('view');
   const [selectedProduct, setSelectedProduct] = useState(null);
 
-  // Delete Confirmation Modal State
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
   const [productToDelete, setProductToDelete] = useState(null);
   
-  // Form State untuk Add/Edit
   const [formData, setFormData] = useState({ title: '', price: '', category: '' });
 
-  // Fetching Data (List & Search)
   useEffect(() => {
     const fetchProducts = async () => {
       setLoading(true);
@@ -49,12 +44,11 @@ export default function Products() {
 
     const delayDebounce = setTimeout(() => {
       fetchProducts();
-    }, 400); // Debounce search
+    }, 400);
 
     return () => clearTimeout(delayDebounce);
   }, [search, currentPage, productsPerPage]);
 
-  // Handle CRUD Actions
   const openModal = (type, product = null) => {
     setModalType(type);
     setSelectedProduct(product);
@@ -69,16 +63,14 @@ export default function Products() {
   const handleSave = async (e) => {
     e.preventDefault();
     if (modalType === 'add') {
-      // POST API simulation
       const res = await fetch('https://dummyjson.com/products/add', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
       const data = await res.json();
-      setProducts([data, ...products]); // Unshift ke UI lokal
+      setProducts([data, ...products]);
     } else if (modalType === 'edit') {
-      // PUT API simulation
       const res = await fetch(`https://dummyjson.com/products/${selectedProduct.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -98,9 +90,7 @@ export default function Products() {
   const confirmDelete = async () => {
     if (!productToDelete) return;
 
-    // API call to delete
     await fetch(`https://dummyjson.com/products/${productToDelete.id}`, { method: 'DELETE' });
-    // Update UI
     setProducts(products.filter(p => p.id !== productToDelete.id));
 
     setDeleteModalOpen(false);
@@ -109,19 +99,17 @@ export default function Products() {
 
   const handlePerPageChange = (e) => {
     setProductsPerPage(Number(e.target.value));
-    setCurrentPage(1); // Reset to first page
+    setCurrentPage(1);
   };
 
-  // Helper to generate page numbers for pagination with ellipsis
   const getPageNumbers = () => {
     const totalPages = Math.ceil(totalProducts / productsPerPage);
     if (totalPages <= 1) return [];
 
     const pages = new Set();
-    pages.add(1); // Always show first page
-    pages.add(totalPages); // Always show last page
+    pages.add(1);
+    pages.add(totalPages);
 
-    // Add current page and its direct neighbors
     if (currentPage > 1) pages.add(currentPage - 1);
     pages.add(currentPage);
     if (currentPage < totalPages) pages.add(currentPage + 1);
@@ -146,7 +134,6 @@ export default function Products() {
         <Button variant="primary" onClick={() => openModal('add')}><FaPlus /> Add Product</Button>
       </div>
 
-      {/* Search Bar */}
       <div className="max-w-md bg-white rounded-md">
         <Input 
           placeholder="Search product by title..." 
@@ -154,12 +141,11 @@ export default function Products() {
           value={search} 
           onChange={(e) => {
             setSearch(e.target.value);
-            setCurrentPage(1); // Reset to first page on new search
+            setCurrentPage(1);
           }} 
         />
       </div>
 
-      {/* Product List Table */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         {loading ? (
           <div className="p-6 text-center text-gray-500">Loading products...</div>
@@ -189,10 +175,8 @@ export default function Products() {
             </tbody>
           </table>
         )}
-        {/* Pagination Controls */}
         {!loading && totalProducts > productsPerPage && (
           <div className="flex flex-col sm:flex-row justify-between items-center p-4 border-t border-gray-200 gap-4">
-            {/* Left side: Per page selector and info */}
             <div className="flex items-center gap-4">
               <span className="text-sm text-gray-600">Rows per page:</span>
               <select
@@ -210,7 +194,6 @@ export default function Products() {
               </span>
             </div>
 
-            {/* Right side: Pagination buttons */}
             <div className="flex items-center gap-1">
               <Button
                 onClick={() => setCurrentPage(p => p - 1)}
@@ -249,7 +232,6 @@ export default function Products() {
         )}
       </div>
 
-      {/* CRUD Modal */}
       <Modal 
         isOpen={modalOpen} 
         onClose={() => setModalOpen(false)} 
@@ -278,7 +260,6 @@ export default function Products() {
         )}
       </Modal>
 
-      {/* Delete Confirmation Modal */}
       <Modal
         isOpen={isDeleteModalOpen}
         onClose={() => setDeleteModalOpen(false)}

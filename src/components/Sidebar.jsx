@@ -14,7 +14,6 @@ export default function Sidebar({ isOpen, toggleSidebar }) {
 
   return (
     <>
-      {/* Tombol Toggle */}
       <button
         onClick={toggleSidebar}
         className={`fixed top-1/2 z-50 flex h-8 w-8 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 shadow-md hover:bg-gray-100 transform -translate-x-1/2 -translate-y-1/2 transition-all duration-300 ease-in-out ${
